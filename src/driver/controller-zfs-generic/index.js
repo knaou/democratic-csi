@@ -221,6 +221,11 @@ class ControllerZfsGenericDriver extends ControllerZfsBaseDriver {
         //}
 
         switch (this.options.iscsi.shareStrategy) {
+          case "ctld": {
+            const CtldStrategy = require("./iscsi/ctldStrategy");
+            const strategy = new CtldStrategy(this);
+            return await strategy.createShare(call, datasetName);
+          }
           case "targetCli":
             basename = this.options.iscsi.shareStrategyTargetCli.basename;
             let setAttributesText = "";
@@ -725,6 +730,12 @@ save_config filename=${this.options.nvmeof.shareStrategySpdkCli.configPath}
 
         assetName = assetName.toLowerCase();
         switch (this.options.iscsi.shareStrategy) {
+          case "ctld": {
+            const CtldStrategy = require("./iscsi/ctldStrategy");
+            const strategy = new CtldStrategy(this);
+            await strategy.deleteShare(call, datasetName);
+            break;
+          }
           case "targetCli":
             basename = this.options.iscsi.shareStrategyTargetCli.basename;
             await GeneralUtils.retry(
@@ -939,6 +950,21 @@ save_config filename=${this.options.nvmeof.shareStrategySpdkCli.configPath}
     }
 
     return {};
+  }
+
+  async getShare(call, datasetName) {
+    switch (this.options.driver) {
+      case "zfs-generic-iscsi":
+        switch (this.options.iscsi.shareStrategy) {
+          case "ctld": {
+            const CtldStrategy = require("./iscsi/ctldStrategy");
+            const strategy = new CtldStrategy(this);
+            return await strategy.getShare(call, datasetName);
+          }
+        }
+        break;
+    }
+    return null;
   }
 
   async expandVolume(call, datasetName) {
